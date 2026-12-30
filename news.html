@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AetherPulse Executive Intelligence</title>
+  <link rel="icon" href="data:," />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap');
+
+    * { box-sizing: border-box; }
+    body {
+      background: radial-gradient(circle at 50% 0%, #161B26 0%, #07090E 75%);
+      color: #F8FAFC;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      margin: 0;
+      padding: 32px;
+      min-height: 100vh;
+      background-attachment: fixed;
+    }
+    
+    h1, h2, h3, .font-editorial { font-family: 'Cinzel', serif; }
+    .font-tech { font-family: 'Space Grotesk', sans-serif; }
+    
+    .container { max-width: 1280px; margin: 0 auto; }
+    
+    .glass-card {
+      background: linear-gradient(145deg, rgba(22, 29, 44, 0.8) 0%, rgba(11, 15, 23, 0.95) 100%);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .glass-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(245, 158, 11, 0.3);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 30px rgba(245, 158, 11, 0.1);
+    }
+
+    .lux-input {
+      background: rgba(7, 9, 14, 0.85);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 14px;
+      padding: 16px 24px;
+      font-size: 15px;
+      transition: all 0.3s ease;
+    }
+    .lux-input:focus {
+      outline: none;
+      border-color: #F59E0B;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.2);
+    }
+
+    .btn-royal {
+      background: linear-gradient(135deg, #F59E0B 0%, #B45309 100%);
+      color: #05070b;
+      font-weight: 700;
+      border-radius: 14px;
+      padding: 16px 32px;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+    .btn-royal:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(245, 158, 11, 0.3);
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #94A3B8;
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    .chip:hover {
+      background: rgba(245, 158, 11, 0.15);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #FBBF24;
+      transform: translateY(-2px);
+    }
+
+    .chart-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+    .chart-img {
+      max-width: 100%;
+      height: auto;
+      animation: pulseGlow 4s infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      from { filter: drop-shadow(0 5px 15px rgba(0,0,0,0.5)); }
+      to { filter: drop-shadow(0 10px 25px rgba(245,158,11,0.25)); }
+    }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-entry { animation: fadeIn 0.6s ease-out forwards; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    const cleanText = (val) => typeof val === "string" ? val.replace(/\u2011/g, "-") : val;
+
+    function TrendDashboard() {
+      const [keyword, setKeyword] = useState("technology");
+      const [inputVal, setInputVal] = useState("technology");
+      const [data, setData] = useState(null);
+      const [chartImg, setChartImg] = useState(null);
+      const [loading, setLoading] = useState(true);
+      const [error, setError] = useState(null);
+      const [copied, setCopied] = useState(false);
+      const [lastUpdated, setLastUpdated] = useState("");
+      
+      const [history, setHistory] = useState(() => {
+        try {
+          return JSON.parse(localStorage.getItem("aether_history")) || ["technology", "ai", "economy"];
+        } catch {
+          return ["technology", "ai"];
+        }
+      });
+
+      const addToHistory = (kw) => {
+        const clean = kw.trim().toLowerCase();
+        if (!clean) return;
+        setHistory((prev) => {
+          const next = [clean, ...prev.filter((item) => item !== clean)].slice(0, 5);
+          localStorage.setItem("aether_history", JSON.stringify(next));
+          return next;
+        });
+      };
+
+      const fetchTrends = (kw) => {
+        setLoading(true);
+        setError(null);
+        setCopied(false);
+
+        Promise.all([
+          fetch(`http://127.0.0.1:5000/api/trends?keywords=${encodeURIComponent(kw)}`).then(res => res.json()),
+          fetch('http://127.0.0.1:5000/api/chart').then(res => res.json())
+        ])
+        .then(([trendData, chartData]) => {
+          setData(trendData);
+          setChartImg(chartData.chart);
+          setLastUpdated(new Date().toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+          addToHistory(kw);
+          setLoading(false);
+        })
+        .catch((err) => {
+          setError(err.message);
+          setLoading(false);
+        });
+      };
+
+      useEffect(() => { fetchTrends(keyword); }, [keyword]);
+
+      const handleSearch = (e) => {
+        e.preventDefault();
+        if (inputVal.trim()) setKeyword(inputVal.trim());
+      };
+
+      const handleHistoryClick = (kw) => {
+        setInputVal(kw);
+        setKeyword(kw);
+      };
+
+      let parsedForecast = null;
+      if (data?.forecast) {
+        parsedForecast = typeof data.forecast === "string" ? JSON.parse(data.forecast) : data.forecast;
+      }
+
+      const direction = (cleanText(parsedForecast?.direction) || "stable").toLowerCase();
+      const prob = Math.min(100, Math.max(0, Number(parsedForecast?.probability) || 0));
+      const drivers = Array.isArray(parsedForecast?.key_drivers) ? parsedForecast.key_drivers : [];
+      const risks = Array.isArray(parsedForecast?.risk_factors) ? parsedForecast.risk_factors : [];
+
+      const handleCopy = () => {
+        if (!data || !parsedForecast) return;
+        const summary = [
+          `AetherPulse Executive Intelligence: ${data.keywords} (${data.window_days} days)`,
+          `Directional Vector: ${direction.toUpperCase()}`,
+          `Conviction Index: ${prob}% | Reliability: ${parsedForecast.confidence} | Momentum Score: ${data.momentum_score}`,
+          ``,
+          `Key Drivers:`,
+          ...drivers.map((d) => `- ${cleanText(d)}`),
+          ``,
+          `Risk Factors:`,
+          ...risks.map((r) => `- ${cleanText(r)}`),
+        ].join("\n");
+        navigator.clipboard.writeText(summary).then(() => setCopied(true));
+      };
+
+      return (
+        <div className="container">
+          <header className="mb-14 flex flex-col md:flex-row items-center justify-between gap-8 border-b border-white/10 pb-10">
+            <div>
+              <span className="text-xs uppercase tracking-[0.3em] font-bold text-[#FBBF24] block mb-2 font-tech">GOLD STANDARD TELEMETRY</span>
+              <h1 className="text-4xl md:text-6xl font-editorial text-white font-bold tracking-wider">AetherPulse</h1>
+              <p className="text-sm text-[#94A3B8] mt-2">Executive Signal Decoding & Structural Market Mapping</p>
+            </div>
+
+            <form onSubmit={handleSearch} className="flex gap-4 w-full md:w-auto">
+              <input type="text" value={inputVal} onChange={(e) => setInputVal(e.target.value)} placeholder="Analyze sector..." className="lux-input flex-1 md:w-80" />
+              <button type="submit" disabled={loading} className="btn-royal">{loading ? "Decoding..." : "Evaluate"}</button>
+            </form>
+          </header>
+
+          <div className="flex flex-wrap items-center gap-3 mb-12">
+            <span className="text-xs font-tech tracking-wider text-[#475569] font-bold mr-2">TRACKED SECTORS:</span>
+            {history.map((item) => (
+              <button key={item} type="button" className="chip" onClick={() => handleHistoryClick(item)}>
+                {item.toUpperCase()}
+              </button>
+            ))}
+          </div>
+
+          {!loading && !error && data && parsedForecast && (
+            <div className="space-y-12 animate-entry">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                
+                <div className="lg:col-span-4 glass-card p-10 flex flex-col justify-between">
+                  <div>
+                    <span className="text-xs uppercase tracking-[0.2em] text-[#94A3B8] font-bold block mb-2 font-tech">MARKET VECTOR</span>
+                    <span className="text-xs text-[#64748B] block mb-6">{data.window_days} Day Horizon</span>
+                    
+                    <div className={`text-5xl font-extrabold uppercase tracking-tight font-editorial ${direction === 'rising' ? 'text-emerald-400' : 'text-rose-400'}`}>
+                      {direction}
+                    </div>
+                    
+                    <div className="mt-10">
+                      <div className="flex justify-between text-xs font-semibold tracking-wider text-[#94A3B8] mb-3 font-tech">
+                        <span>CONVICTION INDEX</span>
+                        <span className="text-[#FBBF24]">{prob}%</span>
+                      </div>
+                      <div className="h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div className="h-full bg-gradient-to-r from-sky-400 via-indigo-500 to-[#F59E0B]" style={{ width: `${prob}%` }}></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-10 pt-6 border-t border-white/5 grid grid-cols-2 gap-4 text-xs font-tech">
+                    <div>
+                      <span className="text-[#64748B] block mb-1">RELIABILITY</span>
+                      <strong className="text-sky-300 uppercase">{cleanText(parsedForecast.confidence)}</strong>
+                    </div>
+                    <div>
+                      <span className="text-[#64748B] block mb-1">MOMENTUM</span>
+                      <strong className="text-white font-mono">{data.momentum_score}</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-8 glass-card p-8 flex flex-col justify-center">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs uppercase tracking-[0.2em] text-[#94A3B8] font-bold font-tech">SIGNAL COMPOSITION</span>
+                    <span className="text-xs text-[#64748B] font-mono">Live Matplotlib Telemetry</span>
+                  </div>
+                  {chartImg && (
+                    <div className="chart-box">
+                      <img src={chartImg} alt="Market Distribution" className="chart-img" />
+                    </div>
+                  )}
+                </div>
+
+              </div>
+
+              <div className="glass-card p-10">
+                <span className="text-xs uppercase tracking-[0.2em] text-[#FBBF24] font-bold block mb-8 font-tech border-b border-white/5 pb-2">STRUCTURAL DRIVERS & RISK MATRIX</span>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                  <div>
+                    <h3 className="text-lg font-semibold text-white mb-4">Key Signals</h3>
+                    <ul className="space-y-4">
+                      {drivers.map((driver, idx) => (
+                        <li key={idx} className="flex gap-4 items-start text-sm text-[#cbd5e1]">
+                          <span className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 text-[#F59E0B] font-mono font-bold flex items-center justify-center shrink-0">
+                            {idx + 1}
+                          </span>
+                          <span className="mt-1 leading-relaxed">{cleanText(driver)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div>
+                    <h3 className="text-lg font-semibold text-white mb-4">Risk Vectors</h3>
+                    <div className="space-y-4">
+                      {risks.map((risk, idx) => (
+                        <div key={idx} className="p-5 rounded-xl bg-slate-900/40 border border-white/5 hover:border-white/10 transition">
+                          <p className="text-xs font-mono text-[#94A3B8] mb-1">THREAT ID 0{idx + 1}</p>
+                          <p className="text-sm text-[#94A3B8] leading-relaxed">{cleanText(risk)}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between pt-6 border-t border-white/5 text-xs text-[#64748B] font-tech">
+                <span>SYNCED // {lastUpdated || "WAITING"}</span>
+                <button type="button" onClick={handleCopy} className="px-6 py-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-300 hover:bg-white/10 hover:border-white/20 transition cursor-pointer">
+                  {copied ? "COPIED TO CLIPBOARD" : "EXPORT INTEL"}
+                </button>
+              </div>
+
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<TrendDashboard />);
+  </script>
+</body>
+</html>
