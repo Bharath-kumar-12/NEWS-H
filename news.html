@@ -3,182 +3,1430 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AetherPulse Executive Intelligence</title>
+  <title>News-H — Executive Signal Intelligence</title>
   <link rel="icon" href="data:," />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap');
+    :root {
+      --ink-primary: #1e293b;
+      --ink-secondary: #475569;
+      --ink-muted: #64748b;
+
+      --accent-indigo: #6366f1;
+      --accent-violet: #8b5cf6;
+      --accent-sky: #38bdf8;
+      --accent-mint: #10b981;
+      --accent-rose: #f43f5e;
+
+      --clay-shadow-card:
+        16px 20px 38px rgba(99, 114, 179, 0.22),
+        -10px -10px 26px rgba(255, 255, 255, 0.96),
+        inset 5px 6px 12px rgba(255, 255, 255, 0.95),
+        inset -6px -7px 14px rgba(148, 163, 214, 0.28);
+
+      --clay-shadow-card-hover:
+        22px 28px 48px rgba(99, 114, 179, 0.28),
+        -12px -12px 30px rgba(255, 255, 255, 1),
+        inset 6px 7px 14px rgba(255, 255, 255, 1),
+        inset -6px -8px 16px rgba(139, 152, 214, 0.34);
+
+      --clay-shadow-sm:
+        8px 10px 20px rgba(99, 114, 179, 0.19),
+        -6px -6px 16px rgba(255, 255, 255, 0.92),
+        inset 3px 4px 8px rgba(255, 255, 255, 0.9),
+        inset -3px -4px 8px rgba(148, 163, 214, 0.26);
+
+      --clay-shadow-inset:
+        inset 6px 7px 14px rgba(136, 152, 206, 0.34),
+        inset -5px -6px 12px rgba(255, 255, 255, 0.95);
+    }
 
     * { box-sizing: border-box; }
-    body {
-      background: radial-gradient(circle at 50% 0%, #161B26 0%, #07090E 75%);
-      color: #F8FAFC;
-      font-family: 'Plus Jakarta Sans', sans-serif;
+
+    html, body {
       margin: 0;
-      padding: 32px;
+      padding: 0;
       min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--ink-primary);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, #e0e7ff 0%, transparent 45%),
+        radial-gradient(circle at 88% 14%, #fce7f3 0%, transparent 42%),
+        radial-gradient(circle at 75% 88%, #d1fae5 0%, transparent 45%),
+        radial-gradient(circle at 18% 82%, #e0f2fe 0%, transparent 45%),
+        linear-gradient(145deg, #f3f6ff 0%, #eaefff 50%, #f5f1ff 100%);
       background-attachment: fixed;
     }
-    
-    h1, h2, h3, .font-editorial { font-family: 'Cinzel', serif; }
-    .font-tech { font-family: 'Space Grotesk', sans-serif; }
-    
-    .container { max-width: 1280px; margin: 0 auto; }
-    
-    .glass-card {
-      background: linear-gradient(145deg, rgba(22, 29, 44, 0.8) 0%, rgba(11, 15, 23, 0.95) 100%);
-      backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-      transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .glass-card:hover {
-      transform: translateY(-5px);
-      border-color: rgba(245, 158, 11, 0.3);
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 30px rgba(245, 158, 11, 0.1);
+
+    body {
+      padding: 24px 20px 64px;
+      position: relative;
     }
 
-    .lux-input {
-      background: rgba(7, 9, 14, 0.85);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 14px;
-      padding: 16px 24px;
-      font-size: 15px;
-      transition: all 0.3s ease;
+    /* Floating Clay Blobs */
+    .clay-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
     }
-    .lux-input:focus {
-      outline: none;
-      border-color: #F59E0B;
-      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.2);
+    .clay-blob {
+      position: absolute;
+      border-radius: 46% 54% 62% 38% / 44% 56% 44% 56%;
+      opacity: 0.62;
+      will-change: transform;
+    }
+    .blob-lavender {
+      width: 340px; height: 340px; top: -90px; right: -80px;
+      background: linear-gradient(145deg, #e0d4ff 0%, #c4b5fd 100%);
+      box-shadow: 18px 24px 44px rgba(124, 58, 237, 0.16), inset 12px 14px 26px rgba(255, 255, 255, 0.72), inset -14px -16px 28px rgba(109, 40, 217, 0.18);
+      animation: clayDriftA 16s ease-in-out infinite alternate;
+    }
+    .blob-sky {
+      width: 300px; height: 300px; top: 180px; left: -110px;
+      background: linear-gradient(145deg, #dbeafe 0%, #7dd3fc 100%);
+      box-shadow: 16px 22px 42px rgba(14, 165, 233, 0.18), inset 12px 14px 24px rgba(255, 255, 255, 0.8), inset -12px -14px 26px rgba(2, 132, 199, 0.16);
+      animation: clayDriftB 19s ease-in-out infinite alternate;
+    }
+    .blob-mint {
+      width: 260px; height: 260px; bottom: -80px; right: 12%;
+      background: linear-gradient(145deg, #d1fae5 0%, #6ee7b7 100%);
+      box-shadow: 14px 18px 36px rgba(16, 185, 129, 0.16), inset 10px 12px 22px rgba(255, 255, 255, 0.78), inset -10px -14px 22px rgba(5, 150, 105, 0.16);
+      animation: clayDriftC 15s ease-in-out infinite alternate;
+    }
+    .blob-peach {
+      width: 190px; height: 190px; bottom: 14%; left: 16%;
+      background: linear-gradient(145deg, #ffe4e6 0%, #fda4af 100%);
+      opacity: 0.45;
+      box-shadow: 12px 16px 30px rgba(244, 63, 94, 0.14), inset 8px 10px 18px rgba(255, 255, 255, 0.8), inset -8px -10px 18px rgba(225, 29, 72, 0.14);
+      animation: clayDriftB 13s ease-in-out infinite alternate-reverse;
     }
 
-    .btn-royal {
-      background: linear-gradient(135deg, #F59E0B 0%, #B45309 100%);
-      color: #05070b;
-      font-weight: 700;
-      border-radius: 14px;
-      padding: 16px 32px;
-      transition: all 0.3s ease;
-      cursor: pointer;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
+    @keyframes clayDriftA {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+      100% { transform: translate(-36px, 30px) rotate(14deg) scale(1.06); }
     }
-    .btn-royal:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 25px rgba(245, 158, 11, 0.3);
+    @keyframes clayDriftB {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1.02); }
+      100% { transform: translate(32px, -28px) rotate(-12deg) scale(0.96); }
+    }
+    @keyframes clayDriftC {
+      0% { transform: translate(0, 0) rotate(0deg) scale(0.98); }
+      100% { transform: translate(-28px, -24px) rotate(10deg) scale(1.08); }
     }
 
-    .chip {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #94A3B8;
-      border-radius: 999px;
-      padding: 8px 18px;
-      font-size: 12px;
+    /* Typography */
+    .font-display { font-family: 'Fredoka', sans-serif; }
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .clay-brand {
+      background: linear-gradient(125deg, #4f46e5 0%, #7c3aed 42%, #0ea5e9 78%, #10b981 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 5px 10px rgba(99, 102, 241, 0.18));
+      animation: clayGradientShift 6s ease infinite alternate;
+    }
+    @keyframes clayGradientShift {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+
+    /* Sculpted Clay Cards */
+    .clay-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(241, 245, 255, 0.92) 100%);
+      border-radius: 30px;
+      border: 2px solid rgba(255, 255, 255, 0.88);
+      box-shadow: var(--clay-shadow-card);
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.34s ease;
+    }
+    .clay-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: radial-gradient(
+        380px circle at var(--mx, 50%) var(--my, 15%),
+        rgba(255, 255, 255, 0.68),
+        rgba(196, 181, 253, 0.12) 40%,
+        transparent 72%
+      );
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .clay-card.hoverable:hover {
+      transform: translateY(-6px) scale(1.006);
+      box-shadow: var(--clay-shadow-card-hover);
+    }
+    .clay-card.hoverable:hover::before { opacity: 1; }
+
+    /* Top Multi-Page Navigation Pills */
+    .nav-bar {
+      position: sticky;
+      top: 14px;
+      z-index: 30;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.94) 0%, rgba(238, 242, 255, 0.92) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 28px;
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        12px 16px 32px rgba(99, 114, 179, 0.2),
+        -8px -8px 20px rgba(255, 255, 255, 0.92),
+        inset 4px 5px 10px rgba(255, 255, 255, 0.9),
+        inset -4px -5px 10px rgba(148, 163, 214, 0.2);
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: 16px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 13.5px;
       font-weight: 600;
-      transition: all 0.3s ease;
+      color: var(--ink-secondary);
+      background: transparent;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
     }
-    .chip:hover {
-      background: rgba(245, 158, 11, 0.15);
-      border-color: rgba(245, 158, 11, 0.4);
-      color: #FBBF24;
+    .nav-pill:hover {
+      color: #4f46e5;
+      background: rgba(255, 255, 255, 0.78);
       transform: translateY(-2px);
+      box-shadow: 4px 6px 12px rgba(99, 114, 179, 0.14);
+    }
+    .nav-pill.active {
+      color: #ffffff;
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 58%, #38bdf8 100%);
+      border-color: rgba(255, 255, 255, 0.4);
+      box-shadow:
+        6px 9px 18px rgba(99, 102, 241, 0.34),
+        inset 2px 3px 6px rgba(255, 255, 255, 0.48),
+        inset -2px -4px 7px rgba(67, 56, 202, 0.32);
+    }
+    .nav-pill.credits-pill.active {
+      background: linear-gradient(135deg, #f59e0b 0%, #f43f5e 60%, #8b5cf6 100%);
+      box-shadow:
+        6px 9px 18px rgba(244, 63, 94, 0.32),
+        inset 2px 3px 6px rgba(255, 255, 255, 0.5),
+        inset -2px -4px 7px rgba(159, 18, 57, 0.28);
     }
 
-    .chart-box {
+    /* Custom Clay Scrollbar for Live Matched Feed */
+    .clay-scroll {
+      overflow-y: auto;
+      padding-right: 10px;
+      scrollbar-width: thin;
+      scrollbar-color: #a5b4fc #e8edff;
+    }
+    .clay-scroll::-webkit-scrollbar {
+      width: 11px;
+    }
+    .clay-scroll::-webkit-scrollbar-track {
+      background: #e9eeff;
+      border-radius: 9999px;
+      box-shadow: inset 2px 2px 5px rgba(136, 152, 206, 0.32), inset -2px -2px 5px rgba(255, 255, 255, 0.9);
+    }
+    .clay-scroll::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #818cf8 0%, #38bdf8 55%, #34d399 100%);
+      border-radius: 9999px;
+      border: 2px solid #e9eeff;
+      box-shadow: inset 1px 1px 3px rgba(255, 255, 255, 0.55);
+    }
+    .clay-scroll::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, #6366f1 0%, #0ea5e9 55%, #10b981 100%);
+    }
+
+    /* Pastel KPI Tiles */
+    .kpi-clay {
+      border-radius: 22px;
+      padding: 16px 18px;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+    }
+    .kpi-clay:hover { transform: translateY(-5px) scale(1.03); }
+    .kpi-indigo {
+      background: linear-gradient(145deg, #eef2ff 0%, #e0e7ff 100%);
+      box-shadow: 8px 10px 20px rgba(99, 102, 241, 0.18), -4px -4px 12px rgba(255, 255, 255, 0.92), inset 3px 4px 8px rgba(255, 255, 255, 0.92), inset -4px -5px 10px rgba(129, 140, 248, 0.25);
+    }
+    .kpi-violet {
+      background: linear-gradient(145deg, #f5f3ff 0%, #ede9fe 100%);
+      box-shadow: 8px 10px 20px rgba(139, 92, 246, 0.18), -4px -4px 12px rgba(255, 255, 255, 0.92), inset 3px 4px 8px rgba(255, 255, 255, 0.92), inset -4px -5px 10px rgba(167, 139, 250, 0.26);
+    }
+    .kpi-mint {
+      background: linear-gradient(145deg, #ecfdf5 0%, #d1fae5 100%);
+      box-shadow: 8px 10px 20px rgba(16, 185, 129, 0.18), -4px -4px 12px rgba(255, 255, 255, 0.92), inset 3px 4px 8px rgba(255, 255, 255, 0.92), inset -4px -5px 10px rgba(52, 211, 153, 0.28);
+    }
+    .kpi-sky {
+      background: linear-gradient(145deg, #f0f9ff 0%, #e0f2fe 100%);
+      box-shadow: 8px 10px 20px rgba(14, 165, 233, 0.18), -4px -4px 12px rgba(255, 255, 255, 0.92), inset 3px 4px 8px rgba(255, 255, 255, 0.92), inset -4px -5px 10px rgba(56, 189, 248, 0.28);
+    }
+    .kpi-rose {
+      background: linear-gradient(145deg, #fff1f2 0%, #ffe4e6 100%);
+      box-shadow: 8px 10px 20px rgba(244, 63, 94, 0.16), -4px -4px 12px rgba(255, 255, 255, 0.92), inset 3px 4px 8px rgba(255, 255, 255, 0.92), inset -4px -5px 10px rgba(251, 113, 133, 0.24);
+    }
+
+    /* Recessed Input & Buttons */
+    .clay-input {
+      background: #eef2ff;
+      color: var(--ink-primary);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      border-radius: 20px;
+      padding: 14px 20px 14px 44px;
+      font-size: 14.5px;
+      font-weight: 500;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      box-shadow: var(--clay-shadow-inset);
+      transition: all 0.28s ease;
+    }
+    .clay-input::placeholder { color: #8391b4; }
+    .clay-input:focus {
+      outline: none;
+      background: #f5f7ff;
+      border-color: #a5b4fc;
+      box-shadow:
+        inset 5px 6px 12px rgba(99, 102, 241, 0.22),
+        inset -4px -5px 10px rgba(255, 255, 255, 0.96),
+        0 0 0 4px rgba(99, 102, 241, 0.16);
+    }
+
+    .btn-clay-primary {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(140deg, #7c7df8 0%, #6366f1 48%, #8b5cf6 100%);
+      color: #ffffff;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      font-size: 14.5px;
+      letter-spacing: 0.04em;
+      border: none;
+      border-radius: 20px;
+      padding: 14px 28px;
+      cursor: pointer;
+      box-shadow: 8px 12px 24px rgba(99, 102, 241, 0.36), -4px -4px 12px rgba(255, 255, 255, 0.8), inset 3px 4px 8px rgba(255, 255, 255, 0.48), inset -4px -6px 12px rgba(67, 56, 202, 0.42);
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease;
+    }
+    .btn-clay-primary::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -130%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      transform: skewX(-22deg);
+      transition: left 0.65s ease;
+    }
+    .btn-clay-primary:hover:not(:disabled) {
+      transform: translateY(-4px) scale(1.04);
+      box-shadow: 12px 16px 30px rgba(99, 102, 241, 0.44), -4px -4px 14px rgba(255, 255, 255, 0.9), inset 4px 5px 10px rgba(255, 255, 255, 0.56), inset -4px -6px 12px rgba(67, 56, 202, 0.48);
+    }
+    .btn-clay-primary:hover:not(:disabled)::after { left: 155%; }
+    .btn-clay-primary:active:not(:disabled) { transform: translateY(1px) scale(0.95); }
+    .btn-clay-primary:disabled { opacity: 0.7; cursor: wait; }
+
+    .btn-clay-soft {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #ffffff 0%, #eef2ff 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      color: #4f46e5;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--clay-shadow-sm);
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.26s ease, color 0.25s ease;
+    }
+    .btn-clay-soft:hover {
+      transform: translateY(-3px) scale(1.04);
+      color: #3730a3;
+      box-shadow: 10px 14px 24px rgba(99, 102, 241, 0.22), -6px -6px 14px rgba(255, 255, 255, 1), inset 3px 4px 8px rgba(255, 255, 255, 0.96), inset -3px -4px 8px rgba(165, 180, 252, 0.3);
+    }
+    .btn-clay-soft:active { transform: translateY(1px) scale(0.95); }
+    .btn-clay-soft.copied {
+      color: #ffffff;
+      background: linear-gradient(140deg, #34d399 0%, #10b981 100%);
+    }
+
+    /* Window Pills */
+    .clay-tray {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px;
+      border-radius: 20px;
+      background: #e9eeff;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: var(--clay-shadow-inset);
+    }
+    .window-pill {
+      padding: 8px 14px;
+      border-radius: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease, color 0.25s ease;
+    }
+    .window-pill:hover { color: var(--accent-indigo); transform: translateY(-2px); }
+    .window-pill.active {
+      color: #ffffff;
+      background: linear-gradient(140deg, #38bdf8 0%, #6366f1 100%);
+      box-shadow: 4px 6px 12px rgba(99, 102, 241, 0.32), inset 2px 3px 6px rgba(255, 255, 255, 0.45), inset -2px -3px 6px rgba(67, 56, 202, 0.35);
+    }
+
+    /* Chips & Pills */
+    .sector-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 16px;
+      border-radius: 9999px;
+      background: linear-gradient(145deg, #ffffff 0%, #eef2ff 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      color: var(--ink-secondary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: var(--clay-shadow-sm);
+      transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease, color 0.25s ease;
+    }
+    .sector-chip:hover { color: #4f46e5; transform: translateY(-3px) scale(1.05); }
+    .sector-chip.active {
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.45);
+      background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 60%, #38bdf8 100%);
+      box-shadow: 8px 12px 22px rgba(99, 102, 241, 0.34), inset 3px 4px 8px rgba(255, 255, 255, 0.48), inset -3px -5px 10px rgba(76, 29, 149, 0.32);
+    }
+
+    .entity-pill {
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      color: #6d28d9;
+      background: linear-gradient(145deg, #f5f3ff 0%, #e9d5ff 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      cursor: pointer;
+      box-shadow: 5px 7px 14px rgba(124, 58, 237, 0.16), -3px -3px 10px rgba(255, 255, 255, 0.9), inset 2px 3px 6px rgba(255, 255, 255, 0.85), inset -2px -3px 6px rgba(167, 139, 250, 0.32);
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .entity-pill:hover { transform: translateY(-3px) scale(1.06); color: #4c1d95; }
+
+    /* Progress Bar */
+    .clay-bar-track {
+      position: relative;
+      height: 18px;
+      padding: 3px;
+      border-radius: 9999px;
+      background: #e5ebff;
+      box-shadow: var(--clay-shadow-inset);
+    }
+    .clay-bar-fill {
+      position: relative;
+      height: 100%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #38bdf8 0%, #34d399 48%, #8b5cf6 100%);
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.32), inset 2px 2px 5px rgba(255, 255, 255, 0.55);
+      transition: width 1.05s cubic-bezier(0.34, 1.56, 0.64, 1);
+      overflow: hidden;
+    }
+    .clay-bar-fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      animation: barShimmer 2.3s linear infinite;
+    }
+    @keyframes barShimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    /* Live Dot */
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px;
+      border-radius: 9999px;
+      background: linear-gradient(145deg, #ecfdf5 0%, #d1fae5 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 5px 7px 14px rgba(16, 185, 129, 0.16), -3px -3px 8px rgba(255, 255, 255, 0.9), inset 2px 2px 5px rgba(255, 255, 255, 0.85);
+    }
+    .pulse-dot {
+      position: relative;
+      width: 9px;
+      height: 9px;
+      border-radius: 9999px;
+      background: #10b981;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.65);
+    }
+    .pulse-dot::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: inherit;
+      border: 2px solid #10b981;
+      animation: radarPing 1.9s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+    @keyframes radarPing {
+      0% { transform: scale(0.75); opacity: 0.9; }
+      100% { transform: scale(2.15); opacity: 0; }
+    }
+
+    /* Chart Well */
+    .chart-stage {
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 10px;
+      min-height: 300px;
+      padding: 16px;
+      border-radius: 26px;
+      background: linear-gradient(145deg, #f3f6ff 0%, #ffffff 100%);
+      box-shadow: inset 7px 8px 18px rgba(148, 163, 214, 0.24), inset -7px -8px 18px rgba(255, 255, 255, 0.98);
     }
     .chart-img {
       max-width: 100%;
+      max-height: 410px;
       height: auto;
-      animation: pulseGlow 4s infinite alternate;
+      animation: chartFloat 5.2s ease-in-out infinite;
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.35s ease;
+      filter: drop-shadow(0 12px 22px rgba(99, 102, 241, 0.16));
+    }
+    .chart-stage:hover .chart-img {
+      transform: scale(1.055);
+      filter: drop-shadow(0 18px 30px rgba(99, 102, 241, 0.25));
+    }
+    @keyframes chartFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
     }
 
-    @keyframes pulseGlow {
-      from { filter: drop-shadow(0 5px 15px rgba(0,0,0,0.5)); }
-      to { filter: drop-shadow(0 10px 25px rgba(245,158,11,0.25)); }
+    /* Rows & News Cards */
+    .signal-row {
+      border-radius: 22px;
+      padding: 15px 18px;
+      background: linear-gradient(145deg, #ffffff 0%, #f1f5ff 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 7px 9px 18px rgba(99, 114, 179, 0.15), -4px -4px 12px rgba(255, 255, 255, 0.92), inset 3px 3px 7px rgba(255, 255, 255, 0.92), inset -3px -4px 8px rgba(148, 163, 214, 0.2);
+      transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease;
+    }
+    .signal-row:hover {
+      transform: translateX(7px) scale(1.012);
+      box-shadow: 11px 14px 24px rgba(14, 165, 233, 0.2), -5px -5px 14px rgba(255, 255, 255, 1);
+    }
+    .risk-row {
+      background: linear-gradient(145deg, #fff5f6 0%, #ffe4e6 100%);
+      box-shadow: 7px 9px 18px rgba(244, 63, 94, 0.13), -4px -4px 12px rgba(255, 255, 255, 0.9), inset 3px 3px 7px rgba(255, 255, 255, 0.88), inset -3px -4px 8px rgba(251, 113, 133, 0.22);
+    }
+    .risk-row:hover { box-shadow: 11px 14px 24px rgba(244, 63, 94, 0.2), -5px -5px 14px rgba(255, 255, 255, 1); }
+
+    .num-bubble {
+      width: 34px; height: 34px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      color: #ffffff; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 13px;
+      background: linear-gradient(140deg, #38bdf8 0%, #6366f1 100%);
+      box-shadow: 4px 6px 12px rgba(99, 102, 241, 0.28), inset 2px 3px 5px rgba(255, 255, 255, 0.5);
     }
 
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-    .animate-entry { animation: fadeIn 0.6s ease-out forwards; }
+    .news-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+      border-radius: 24px;
+      text-decoration: none;
+      color: inherit;
+      background: linear-gradient(150deg, #ffffff 0%, #f1f5ff 100%);
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 9px 12px 22px rgba(99, 114, 179, 0.16), -5px -5px 14px rgba(255, 255, 255, 0.94), inset 3px 3px 8px rgba(255, 255, 255, 0.95), inset -3px -4px 9px rgba(148, 163, 214, 0.2);
+      transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+    }
+    .news-card:hover {
+      transform: translateY(-5px) scale(1.016);
+      box-shadow: 14px 18px 30px rgba(99, 102, 241, 0.22), -6px -6px 16px rgba(255, 255, 255, 1);
+    }
+    .arrow-badge {
+      width: 28px; height: 28px; border-radius: 11px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: #eef2ff; color: #6366f1;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease, color 0.25s ease;
+    }
+    .news-card:hover .arrow-badge {
+      transform: translate(3px, -3px) rotate(6deg);
+      background: linear-gradient(135deg, #6366f1, #38bdf8);
+      color: #ffffff;
+    }
+
+    /* Landing Feature Tile */
+    .landing-tile {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      padding: 24px;
+      border-radius: 26px;
+      cursor: pointer;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(241, 245, 255, 0.92) 100%);
+      box-shadow: 12px 16px 30px rgba(99, 114, 179, 0.19), -8px -8px 20px rgba(255, 255, 255, 0.94), inset 4px 5px 10px rgba(255, 255, 255, 0.95), inset -4px -5px 10px rgba(148, 163, 214, 0.22);
+      transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+    }
+    .landing-tile:hover {
+      transform: translateY(-7px) scale(1.028);
+      box-shadow: 18px 24px 40px rgba(99, 102, 241, 0.26), -10px -10px 24px rgba(255, 255, 255, 1);
+    }
+
+    .icon-orb {
+      width: 48px; height: 48px; border-radius: 18px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      box-shadow: 6px 8px 16px rgba(99, 102, 241, 0.22), inset 3px 3px 6px rgba(255, 255, 255, 0.65);
+    }
+
+    /* Credits Avatar Clay Medallion */
+    .creator-medallion {
+      width: 112px; height: 112px; border-radius: 36px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 40px; font-weight: 700; color: #ffffff;
+      background: linear-gradient(135deg, #f59e0b 0%, #f43f5e 48%, #6366f1 100%);
+      box-shadow:
+        14px 18px 34px rgba(244, 63, 94, 0.28),
+        -8px -8px 20px rgba(255, 255, 255, 0.95),
+        inset 5px 6px 12px rgba(255, 255, 255, 0.55),
+        inset -5px -6px 12px rgba(136, 19, 55, 0.28);
+      animation: chartFloat 4.6s ease-in-out infinite;
+    }
+
+    /* Page transition */
+    @keyframes clayPopIn {
+      from { opacity: 0; transform: translateY(20px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .clay-enter {
+      opacity: 0;
+      animation: clayPopIn 0.62s cubic-bezier(0.34, 1.42, 0.64, 1) forwards;
+    }
+
+    .skeleton {
+      background: linear-gradient(90deg, #e5ebff 25%, #f3f6ff 50%, #e5ebff 75%);
+      background-size: 200% 100%;
+      animation: skeletonWave 1.4s ease-in-out infinite;
+      border-radius: 18px;
+      box-shadow: inset 3px 3px 8px rgba(148, 163, 214, 0.18), inset -3px -3px 8px rgba(255, 255, 255, 0.85);
+    }
+    @keyframes skeletonWave {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .clay-enter { opacity: 1; }
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 14px 12px 48px; }
+    }
   </style>
 </head>
 <body>
+  <div class="clay-backdrop">
+    <div class="clay-blob blob-lavender"></div>
+    <div class="clay-blob blob-sky"></div>
+    <div class="clay-blob blob-mint"></div>
+    <div class="clay-blob blob-peach"></div>
+  </div>
+
   <div id="root"></div>
 
   <script type="text/babel">
-    const { useState, useEffect } = React;
+    const { useState, useEffect, useRef, useMemo } = React;
 
-    const cleanText = (val) => typeof val === "string" ? val.replace(/\u2011/g, "-") : val;
+    const API_BASE = (window.location.port === "5000" && window.location.protocol.startsWith("http"))
+      ? ""
+      : "http://127.0.0.1:5000";
+
+    const cleanText = (val) => (typeof val === "string" ? val.replace(/\u2011/g, "-") : val);
+    const WINDOW_OPTIONS = [3, 7, 14, 30];
+    const SUGGESTED_QUERIES = ["technology", "ai", "semiconductors", "economy", "cybersecurity", "climate", "space"];
+
+    const PAGES = [
+      { id: "home", label: "Home", icon: "🏠", hash: "#/" },
+      { id: "dashboard", label: "All Dashboard", icon: "📊", hash: "#/dashboard" },
+      { id: "vector", label: "Market Vector", icon: "🧭", hash: "#/vector" },
+      { id: "signals", label: "Key Signals", icon: "⚡", hash: "#/signals" },
+      { id: "chart", label: "Pie Chart", icon: "🥧", hash: "#/chart" },
+      { id: "feed", label: "Live Feed", icon: "📰", hash: "#/feed" },
+      { id: "credits", label: "Credits", icon: "🏆", hash: "#/credits" },
+    ];
+
+    function parseHashPage() {
+      const h = (window.location.hash || "#/").replace(/^#\/?/, "").toLowerCase();
+      if (PAGES.some((p) => p.id === h)) return h;
+      return "home";
+    }
+
+    function useAnimatedNumber(target, duration = 800, decimals = 0) {
+      const [value, setValue] = useState(0);
+      const prevRef = useRef(0);
+
+      useEffect(() => {
+        const numericTarget = Number(target) || 0;
+        const startVal = prevRef.current;
+        const startTime = performance.now();
+        let rafId = null;
+
+        const tick = (now) => {
+          const progress = Math.min(1, (now - startTime) / duration);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const current = startVal + (numericTarget - startVal) * eased;
+          setValue(Number(current.toFixed(decimals)));
+          if (progress < 1) {
+            rafId = requestAnimationFrame(tick);
+          } else {
+            prevRef.current = numericTarget;
+          }
+        };
+
+        rafId = requestAnimationFrame(tick);
+        return () => rafId && cancelAnimationFrame(rafId);
+      }, [target, duration, decimals]);
+
+      return value;
+    }
+
+    function ClayCard({ children, className = "", style = {}, hoverable = true }) {
+      const handleMove = (e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+        e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
+      };
+      return (
+        <div className={`clay-card ${hoverable ? "hoverable" : ""} ${className}`} style={style} onMouseMove={handleMove}>
+          {children}
+        </div>
+      );
+    }
+
+    function sentimentBadge(score) {
+      if (score > 0.1) {
+        return {
+          key: "bullish",
+          label: "BULLISH",
+          style: {
+            color: "#047857",
+            background: "linear-gradient(145deg, #ecfdf5, #a7f3d0)",
+            boxShadow: "3px 4px 10px rgba(16, 185, 129, 0.2), inset 2px 2px 4px rgba(255,255,255,0.8)",
+          },
+        };
+      }
+      if (score < -0.1) {
+        return {
+          key: "caution",
+          label: "CAUTION",
+          style: {
+            color: "#be123c",
+            background: "linear-gradient(145deg, #fff1f2, #fecdd3)",
+            boxShadow: "3px 4px 10px rgba(244, 63, 94, 0.2), inset 2px 2px 4px rgba(255,255,255,0.8)",
+          },
+        };
+      }
+      return {
+        key: "neutral",
+        label: "NEUTRAL",
+        style: {
+          color: "#0369a1",
+          background: "linear-gradient(145deg, #f0f9ff, #bae6fd)",
+          boxShadow: "3px 4px 10px rgba(14, 165, 233, 0.2), inset 2px 2px 4px rgba(255,255,255,0.8)",
+        },
+      };
+    }
+
+    function formatAge(ageHours) {
+      if (ageHours == null) return "Live";
+      if (ageHours < 1) return "Just now";
+      if (ageHours < 24) return `${Math.round(ageHours)}h ago`;
+      return `${Math.round(ageHours / 24)}d ago`;
+    }
+
+    /* Reusable Search & Other Queries Dock (NOT placed at the top!) */
+    function QueryDock({
+      title = "Search & Explore Other Queries",
+      subtitle = "Switch sectors, adjust your horizon window, or jump to a topic below",
+      inputVal,
+      setInputVal,
+      onSearch,
+      loading,
+      windowDays,
+      setWindowDays,
+      history,
+      keyword,
+      selectSector,
+      removeFromHistory,
+      className = "",
+    }) {
+      return (
+        <ClayCard className={`p-7 sm:p-8 ${className}`}>
+          <div className="text-center max-w-2xl mx-auto mb-6">
+            <span className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-indigo-600 font-bold block mb-1">
+              Query Studio
+            </span>
+            <h3 className="font-display text-2xl sm:text-[1.7rem] font-bold text-slate-800">{title}</h3>
+            <p className="text-xs sm:text-sm text-slate-500 font-medium mt-1">{subtitle}</p>
+          </div>
+
+          <form onSubmit={onSearch} className="max-w-3xl mx-auto flex flex-wrap items-center justify-center gap-3.5">
+            <div className="clay-tray shrink-0">
+              {WINDOW_OPTIONS.map((days) => (
+                <button
+                  key={days}
+                  type="button"
+                  className={`window-pill ${windowDays === days ? "active" : ""}`}
+                  onClick={() => setWindowDays(days)}
+                >
+                  {days}D
+                </button>
+              ))}
+            </div>
+
+            <div className="relative flex-1 min-w-[210px]">
+              <svg className="w-4 h-4 text-indigo-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" strokeWidth="2.4" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="7" />
+                <path strokeLinecap="round" d="M20 20l-3.5-3.5" />
+              </svg>
+              <input
+                type="text"
+                value={inputVal}
+                onChange={(e) => setInputVal(e.target.value)}
+                placeholder="Type any topic, company, or market..."
+                className="clay-input w-full"
+              />
+            </div>
+
+            <button type="submit" disabled={loading} className="btn-clay-primary whitespace-nowrap shrink-0">
+              {loading ? "Decoding..." : "Evaluate"}
+            </button>
+          </form>
+
+          {/* Recent + Other Suggested Queries */}
+          <div className="mt-6 pt-5 border-t border-indigo-100/90 space-y-3">
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
+              <span className="font-mono-tech text-[10px] tracking-[0.16em] text-indigo-500 font-bold mr-1">
+                RECENT:
+              </span>
+              {history.map((item) => {
+                const isActive = item.toLowerCase() === keyword.toLowerCase();
+                return (
+                  <button
+                    key={item}
+                    type="button"
+                    className={`sector-chip ${isActive ? "active" : ""}`}
+                    onClick={() => selectSector(item)}
+                  >
+                    <span>{item.toUpperCase()}</span>
+                    {history.length > 1 && (
+                      <span
+                        onClick={(e) => removeFromHistory(e, item)}
+                        title={`Remove ${item}`}
+                        className="opacity-65 hover:opacity-100 transition-opacity leading-none text-sm"
+                      >
+                        ×
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <span className="font-mono-tech text-[10px] tracking-[0.16em] text-slate-500 font-bold mr-1">
+                OTHER QUERIES:
+              </span>
+              {SUGGESTED_QUERIES.filter((q) => !history.includes(q)).map((q) => (
+                <button
+                  key={q}
+                  type="button"
+                  className="entity-pill"
+                  onClick={() => selectSector(q)}
+                >
+                  +{q}
+                </button>
+              ))}
+            </div>
+          </div>
+        </ClayCard>
+      );
+    }
+
+    /* Independently Scrollable Live Matched Feed Panel */
+    function LiveFeedPanel({ articles, heightClass = "h-[420px]", showFilters = false, columnsClass = "grid-cols-1 md:grid-cols-2" }) {
+      const [sentimentFilter, setSentimentFilter] = useState("all");
+      const [localQuery, setLocalQuery] = useState("");
+
+      const filteredArticles = useMemo(() => {
+        return articles.filter((art) => {
+          const badge = sentimentBadge(Number(art?.signals?.sentiment_score) || 0);
+          if (sentimentFilter !== "all" && badge.key !== sentimentFilter) return false;
+          if (localQuery.trim()) {
+            const hay = `${art.title || ""} ${art.summary || ""} ${art.source || ""}`.toLowerCase();
+            if (!hay.includes(localQuery.trim().toLowerCase())) return false;
+          }
+          return true;
+        });
+      }, [articles, sentimentFilter, localQuery]);
+
+      return (
+        <ClayCard className="p-7 sm:p-8" hoverable={false}>
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-indigo-100">
+            <div>
+              <span className="font-mono-tech text-xs uppercase tracking-[0.2em] text-emerald-600 font-bold block">
+                Live Matched Feed ({filteredArticles.length}/{articles.length})
+              </span>
+              <span className="text-xs text-slate-500 font-medium">
+                Scrollable Google News RSS stream — scroll inside this panel
+              </span>
+            </div>
+
+            {showFilters && (
+              <div className="flex flex-wrap items-center gap-2">
+                {["all", "bullish", "neutral", "caution"].map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    onClick={() => setSentimentFilter(f)}
+                    className={`sector-chip ${sentimentFilter === f ? "active" : ""}`}
+                    style={{ padding: "6px 13px", fontSize: "10.5px" }}
+                  >
+                    {f.toUpperCase()}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {showFilters && (
+            <div className="mb-5 relative max-w-md">
+              <svg className="w-4 h-4 text-indigo-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="7" />
+                <path strokeLinecap="round" d="M20 20l-3.5-3.5" />
+              </svg>
+              <input
+                type="text"
+                value={localQuery}
+                onChange={(e) => setLocalQuery(e.target.value)}
+                placeholder="Filter headlines inside feed..."
+                className="clay-input w-full"
+                style={{ padding: "10px 16px 10px 40px", fontSize: "13px" }}
+              />
+            </div>
+          )}
+
+          <div className={`clay-scroll ${heightClass}`}>
+            {filteredArticles.length === 0 ? (
+              <div className="h-full flex items-center justify-center text-center p-8 text-slate-500 font-medium text-sm">
+                No headlines match that filter. Try clearing the filter or searching another sector below.
+              </div>
+            ) : (
+              <div className={`grid ${columnsClass} gap-5 pb-3`}>
+                {filteredArticles.map((article, idx) => {
+                  const sig = article.signals || {};
+                  const badge = sentimentBadge(Number(sig.sentiment_score) || 0);
+                  const urgency = Math.min(5, Math.max(1, Number(sig.urgency) || 2));
+
+                  return (
+                    <a
+                      key={idx}
+                      href={article.link || "#"}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="news-card"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2 mb-3">
+                          <span className="font-mono-tech text-[10px] px-3 py-1 rounded-full font-bold" style={badge.style}>
+                            {badge.label}
+                          </span>
+                          <span className="font-mono-tech text-[10.5px] text-slate-500 font-semibold">
+                            {formatAge(article.age_hours)}
+                          </span>
+                        </div>
+                        <h4 className="font-display text-[16.5px] font-semibold text-slate-800 leading-snug mb-2">
+                          {cleanText(article.title)}
+                        </h4>
+                        <p className="text-xs text-slate-500 font-medium line-clamp-3 leading-relaxed">
+                          {cleanText(article.summary)}
+                        </p>
+                      </div>
+
+                      <div className="mt-4 pt-3 border-t border-indigo-100/80 flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="font-mono-tech text-[10.5px] text-indigo-600 font-bold truncate">
+                            {article.source}
+                          </span>
+                          <div className="flex gap-1 shrink-0" title={`Urgency ${urgency}/5`}>
+                            {[1, 2, 3, 4, 5].map((dot) => (
+                              <span
+                                key={dot}
+                                className="w-2 h-2 rounded-full"
+                                style={{
+                                  background: dot <= urgency ? "linear-gradient(145deg, #38bdf8, #6366f1)" : "#e2e8f0",
+                                  boxShadow: dot <= urgency ? "0 2px 5px rgba(99, 102, 241, 0.35)" : "inset 1px 1px 2px rgba(148,163,184,0.35)",
+                                }}
+                              ></span>
+                            ))}
+                          </div>
+                        </div>
+                        <span className="arrow-badge shrink-0">
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M7 17L17 7M9 7h8v8" />
+                          </svg>
+                        </span>
+                      </div>
+                    </a>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </ClayCard>
+      );
+    }
+
+    function LoadingSkeleton() {
+      return (
+        <div className="space-y-7">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7">
+            <div className="lg:col-span-5 clay-card p-8 space-y-5">
+              <div className="skeleton h-4 w-32"></div>
+              <div className="skeleton h-14 w-56"></div>
+              <div className="skeleton h-4 w-full"></div>
+              <div className="grid grid-cols-2 gap-4 pt-3">
+                <div className="skeleton h-20 w-full"></div>
+                <div className="skeleton h-20 w-full"></div>
+              </div>
+            </div>
+            <div className="lg:col-span-7 clay-card p-8 flex flex-col justify-between">
+              <div className="skeleton h-4 w-44"></div>
+              <div className="skeleton h-60 w-60 rounded-full mx-auto my-4"></div>
+              <div className="skeleton h-5 w-52 mx-auto"></div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function MarketVectorCard({ data, parsedForecast, direction, directionStyle, targetProb, animatedProb, animatedMomentum, animatedArticles, metrics, expanded = false }) {
+      return (
+        <ClayCard className="p-8 flex flex-col justify-between h-full">
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-indigo-600 font-bold">
+                Market Vector
+              </span>
+              <span
+                className="font-mono-tech text-[11px] px-3 py-1 rounded-full font-bold"
+                style={{
+                  background: directionStyle.pillBg,
+                  color: directionStyle.pillColor,
+                  boxShadow: "3px 4px 10px rgba(99, 114, 179, 0.14), inset 2px 2px 4px rgba(255,255,255,0.8)",
+                }}
+              >
+                {data.window_days}D Horizon
+              </span>
+            </div>
+
+            <div
+              className={`font-display font-bold uppercase tracking-tight leading-tight mt-2 ${expanded ? "text-6xl sm:text-7xl" : "text-5xl sm:text-6xl"}`}
+              style={{ color: directionStyle.color, textShadow: "0 6px 18px rgba(15, 23, 42, 0.08)" }}
+            >
+              {direction}
+            </div>
+            <p className="font-mono-tech text-[11px] tracking-[0.16em] text-slate-500 font-semibold mt-1">
+              {directionStyle.badge} &bull; {data.keywords.toUpperCase()}
+            </p>
+
+            <div className="mt-8">
+              <div className="flex items-center justify-between font-mono-tech text-xs mb-2.5">
+                <span className="text-slate-500 font-bold tracking-wider">CONVICTION INDEX</span>
+                <span className="text-indigo-600 font-bold text-sm">{animatedProb}%</span>
+              </div>
+              <div className="clay-bar-track">
+                <div className="clay-bar-fill" style={{ width: `${targetProb}%` }}></div>
+              </div>
+            </div>
+          </div>
+
+          <div className={`mt-8 grid gap-4 ${expanded ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2"}`}>
+            <div className="kpi-clay kpi-indigo">
+              <span className="font-mono-tech text-[10px] tracking-[0.16em] text-indigo-500 font-bold block mb-1">MOMENTUM</span>
+              <strong className="font-mono-tech text-xl text-indigo-950 font-bold">{animatedMomentum.toFixed(2)}</strong>
+            </div>
+            <div className="kpi-clay kpi-violet">
+              <span className="font-mono-tech text-[10px] tracking-[0.16em] text-violet-500 font-bold block mb-1">RELIABILITY</span>
+              <strong className="font-display text-xl text-violet-900 font-bold capitalize">{cleanText(parsedForecast.confidence)}</strong>
+            </div>
+            <div className="kpi-clay kpi-mint">
+              <span className="font-mono-tech text-[10px] tracking-[0.16em] text-emerald-600 font-bold block mb-1">VELOCITY</span>
+              <strong className="font-mono-tech text-lg text-emerald-900 font-bold">
+                {metrics.volume_velocity > 0 ? "+" : ""}{metrics.volume_velocity ?? 0}%
+              </strong>
+            </div>
+            <div className="kpi-clay kpi-sky">
+              <span className="font-mono-tech text-[10px] tracking-[0.16em] text-sky-600 font-bold block mb-1">SIGNALS</span>
+              <strong className="font-mono-tech text-lg text-sky-900 font-bold">{animatedArticles} Feeds</strong>
+            </div>
+            {expanded && (
+              <>
+                <div className="kpi-clay kpi-indigo">
+                  <span className="font-mono-tech text-[10px] tracking-[0.16em] text-indigo-500 font-bold block mb-1">SENTIMENT</span>
+                  <strong className="font-mono-tech text-lg text-indigo-900 font-bold">
+                    {metrics.sentiment_shift >= 0 ? "+" : ""}{metrics.sentiment_shift ?? 0}
+                  </strong>
+                </div>
+                <div className="kpi-clay kpi-rose">
+                  <span className="font-mono-tech text-[10px] tracking-[0.16em] text-rose-500 font-bold block mb-1">URGENCY AVG</span>
+                  <strong className="font-mono-tech text-lg text-rose-900 font-bold">{metrics.avg_urgency ?? "—"}/5</strong>
+                </div>
+              </>
+            )}
+          </div>
+        </ClayCard>
+      );
+    }
+
+    function PieChartCard({ chartImg, metrics, distribution = [], topEntities = [], selectSector, large = false }) {
+      const sliceMeta = [
+        { cls: "kpi-sky", ink: "text-sky-700", bar: "#38BDF8" },
+        { cls: "kpi-mint", ink: "text-emerald-700", bar: "#34D399" },
+        { cls: "kpi-rose", ink: "text-rose-700", bar: "#FB7185" },
+        { cls: "kpi-violet", ink: "text-violet-700", bar: "#A78BFA" },
+      ];
+
+      return (
+        <ClayCard className="p-8 flex flex-col justify-between h-full">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <span className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-violet-600 font-bold block">
+                Signal Composition Pie Chart
+              </span>
+              <span className="text-xs text-slate-500 font-medium">
+                Sculpted from {metrics.article_count ?? 0} live RSS headlines
+              </span>
+            </div>
+            <span
+              className="font-mono-tech text-[11px] px-3.5 py-1.5 rounded-full font-bold text-indigo-700"
+              style={{
+                background: "linear-gradient(145deg, #eef2ff, #e0e7ff)",
+                boxShadow: "4px 5px 12px rgba(99, 102, 241, 0.16), inset 2px 2px 5px rgba(255,255,255,0.9)",
+              }}
+            >
+              Sentiment {metrics.sentiment_shift >= 0 ? "+" : ""}{metrics.sentiment_shift ?? 0}
+            </span>
+          </div>
+
+          <div className={`chart-stage ${large ? "min-h-[380px]" : ""}`}>
+            {chartImg && <img src={chartImg} alt="Signal Composition Matrix" className="chart-img" />}
+          </div>
+
+          {large && distribution.length > 0 && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+              {distribution.map((item, idx) => {
+                const st = sliceMeta[idx % sliceMeta.length];
+                return (
+                  <div key={item.label} className={`kpi-clay ${st.cls}`}>
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="w-3 h-3 rounded-full shrink-0" style={{ background: st.bar }}></span>
+                      <span className={`font-mono-tech text-[10px] font-bold uppercase tracking-wider ${st.ink}`}>
+                        {item.label}
+                      </span>
+                    </div>
+                    <strong className="font-display text-2xl text-slate-800 font-bold">{item.value}%</strong>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {topEntities.length > 0 && (
+            <div className="pt-5 mt-4 flex flex-wrap items-center gap-2.5 border-t border-indigo-100/80">
+              <span className="font-mono-tech text-[10px] tracking-[0.16em] text-slate-500 font-bold mr-1">
+                HOT ENTITIES
+              </span>
+              {topEntities.map((ent) => (
+                <button key={ent} type="button" className="entity-pill" onClick={() => selectSector(ent)}>
+                  #{ent}
+                </button>
+              ))}
+            </div>
+          )}
+        </ClayCard>
+      );
+    }
+
+    function KeySignalsCard({ drivers, risks, metrics, clusters = [], showClusters = false }) {
+      return (
+        <ClayCard className="p-8">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-5 mb-6 border-b border-indigo-100">
+            <span className="font-mono-tech text-xs uppercase tracking-[0.2em] text-indigo-600 font-bold">
+              Key Signals &amp; Risk Matrix
+            </span>
+            <span className="font-mono-tech text-[11px] text-slate-500 font-semibold">
+              Urgency Avg: <strong className="text-violet-600">{metrics.avg_urgency ?? "—"}/5</strong>
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div>
+              <h3 className="font-display text-xl font-semibold text-slate-800 mb-4 flex items-center gap-2.5">
+                <span className="w-3.5 h-3.5 rounded-full bg-emerald-400 shadow-[0_3px_10px_rgba(16,185,129,0.45)] inline-block"></span>
+                Key Signals
+              </h3>
+              <ul className="space-y-4">
+                {drivers.map((driver, idx) => (
+                  <li key={idx} className="signal-row flex gap-3.5 items-start">
+                    <span className="num-bubble">{idx + 1}</span>
+                    <span className="text-sm text-slate-700 font-medium leading-relaxed pt-1">
+                      {cleanText(driver)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="font-display text-xl font-semibold text-slate-800 mb-4 flex items-center gap-2.5">
+                <span className="w-3.5 h-3.5 rounded-full bg-rose-400 shadow-[0_3px_10px_rgba(244,63,94,0.45)] inline-block"></span>
+                Risk Vectors
+              </h3>
+              <div className="space-y-4">
+                {risks.map((risk, idx) => (
+                  <div key={idx} className="signal-row risk-row">
+                    <p className="font-mono-tech text-[10px] tracking-[0.16em] text-rose-600 font-bold mb-1">
+                      COUNTER-SIGNAL 0{idx + 1}
+                    </p>
+                    <p className="text-sm text-rose-950/90 font-medium leading-relaxed">
+                      {cleanText(risk)}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {showClusters && clusters.length > 0 && (
+            <div className="mt-8 pt-6 border-t border-indigo-100">
+              <h4 className="font-display text-lg font-semibold text-slate-800 mb-4">Active Topic Clusters</h4>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {clusters.map((cl, idx) => {
+                  const pct = Math.min(100, Math.round((cl.count / Math.max(1, metrics.article_count || 1)) * 100));
+                  return (
+                    <div key={idx} className="kpi-clay kpi-indigo">
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <span className="font-display text-sm font-semibold text-indigo-900 truncate">{cl.name}</span>
+                        <span className="font-mono-tech text-xs font-bold text-indigo-600">{cl.count}</span>
+                      </div>
+                      <div className="clay-bar-track" style={{ height: "12px", padding: "2px" }}>
+                        <div className="clay-bar-fill" style={{ width: `${pct}%` }}></div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </ClayCard>
+      );
+    }
+
+    function PageStepper({ activePage, navigate }) {
+      const idx = PAGES.findIndex((p) => p.id === activePage);
+      const prev = idx > 0 ? PAGES[idx - 1] : null;
+      const next = idx < PAGES.length - 1 ? PAGES[idx + 1] : null;
+
+      return (
+        <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+          <div>
+            {prev && (
+              <button type="button" onClick={() => navigate(prev.id)} className="btn-clay-soft">
+                <span>←</span>
+                <span>{prev.icon} {prev.label}</span>
+              </button>
+            )}
+          </div>
+          <span className="font-mono-tech text-[11px] text-slate-500 font-bold">
+            PAGE {idx + 1} / {PAGES.length}
+          </span>
+          <div>
+            {next && (
+              <button type="button" onClick={() => navigate(next.id)} className="btn-clay-primary">
+                {next.icon} {next.label} →
+              </button>
+            )}
+          </div>
+        </div>
+      );
+    }
 
     function TrendDashboard() {
+      const [activePage, setActivePage] = useState(parseHashPage);
       const [keyword, setKeyword] = useState("technology");
       const [inputVal, setInputVal] = useState("technology");
+      const [windowDays, setWindowDays] = useState(7);
       const [data, setData] = useState(null);
       const [chartImg, setChartImg] = useState(null);
+      const [articles, setArticles] = useState([]);
+      const [meta, setMeta] = useState(null);
       const [loading, setLoading] = useState(true);
       const [error, setError] = useState(null);
       const [copied, setCopied] = useState(false);
       const [lastUpdated, setLastUpdated] = useState("");
-      
+
       const [history, setHistory] = useState(() => {
         try {
-          return JSON.parse(localStorage.getItem("aether_history")) || ["technology", "ai", "economy"];
+          const saved = JSON.parse(localStorage.getItem("aether_history"));
+          return Array.isArray(saved) && saved.length ? saved : ["technology", "ai", "semiconductors", "economy"];
         } catch {
-          return ["technology", "ai"];
+          return ["technology", "ai", "semiconductors", "economy"];
         }
       });
+
+      const navigate = (pageId) => {
+        const target = PAGES.find((p) => p.id === pageId) || PAGES[0];
+        if (window.location.hash !== target.hash) {
+          window.location.hash = target.hash;
+        }
+        setActivePage(target.id);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+
+      useEffect(() => {
+        const onHashChange = () => setActivePage(parseHashPage());
+        window.addEventListener("hashchange", onHashChange);
+        return () => window.removeEventListener("hashchange", onHashChange);
+      }, []);
 
       const addToHistory = (kw) => {
         const clean = kw.trim().toLowerCase();
         if (!clean) return;
         setHistory((prev) => {
-          const next = [clean, ...prev.filter((item) => item !== clean)].slice(0, 5);
+          const next = [clean, ...prev.filter((item) => item !== clean)].slice(0, 6);
           localStorage.setItem("aether_history", JSON.stringify(next));
           return next;
         });
       };
 
-      const fetchTrends = (kw) => {
+      const removeFromHistory = (e, target) => {
+        e.stopPropagation();
+        setHistory((prev) => {
+          const next = prev.filter((item) => item !== target);
+          localStorage.setItem("aether_history", JSON.stringify(next));
+          return next;
+        });
+      };
+
+      const fetchDashboard = (kw, days) => {
         setLoading(true);
         setError(null);
         setCopied(false);
 
-        Promise.all([
-          fetch(`http://127.0.0.1:5000/api/trends?keywords=${encodeURIComponent(kw)}`).then(res => res.json()),
-          fetch('http://127.0.0.1:5000/api/chart').then(res => res.json())
-        ])
-        .then(([trendData, chartData]) => {
-          setData(trendData);
-          setChartImg(chartData.chart);
-          setLastUpdated(new Date().toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }));
-          addToHistory(kw);
-          setLoading(false);
-        })
-        .catch((err) => {
-          setError(err.message);
-          setLoading(false);
-        });
+        const url = `${API_BASE}/api/dashboard?keywords=${encodeURIComponent(kw)}&window_days=${days}&limit=12`;
+        fetch(url)
+          .then(async (res) => {
+            const payload = await res.json();
+            if (!res.ok) throw new Error(payload?.error || `Request failed (${res.status})`);
+            return payload;
+          })
+          .then((payload) => {
+            setData(payload.trends);
+            setChartImg(payload.chart);
+            setArticles(Array.isArray(payload.articles) ? payload.articles : []);
+            setMeta(payload.meta || null);
+            setLastUpdated(
+              new Date().toLocaleTimeString("en-US", {
+                hour12: false,
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+              })
+            );
+            addToHistory(kw);
+            setLoading(false);
+          })
+          .catch((err) => {
+            setError(err.message || "Unable to connect to News-H backend.");
+            setLoading(false);
+          });
       };
 
-      useEffect(() => { fetchTrends(keyword); }, [keyword]);
+      useEffect(() => {
+        fetchDashboard(keyword, windowDays);
+      }, [keyword, windowDays]);
 
       const handleSearch = (e) => {
         e.preventDefault();
-        if (inputVal.trim()) setKeyword(inputVal.trim());
+        const trimmed = inputVal.trim();
+        if (!trimmed) return;
+        if (trimmed.toLowerCase() === keyword.toLowerCase()) {
+          fetchDashboard(trimmed, windowDays);
+        } else {
+          setKeyword(trimmed);
+        }
+        if (activePage === "home") navigate("dashboard");
       };
 
-      const handleHistoryClick = (kw) => {
+      const selectSector = (kw) => {
         setInputVal(kw);
-        setKeyword(kw);
+        if (kw.toLowerCase() === keyword.toLowerCase()) {
+          fetchDashboard(kw, windowDays);
+        } else {
+          setKeyword(kw);
+        }
+        if (activePage === "home") navigate("dashboard");
       };
 
       let parsedForecast = null;
@@ -187,141 +1435,403 @@
       }
 
       const direction = (cleanText(parsedForecast?.direction) || "stable").toLowerCase();
-      const prob = Math.min(100, Math.max(0, Number(parsedForecast?.probability) || 0));
+      const targetProb = Math.min(100, Math.max(0, Number(parsedForecast?.probability) || 0));
+      const targetMomentum = Number(data?.momentum_score) || 0;
+      const metrics = data?.metrics || {};
       const drivers = Array.isArray(parsedForecast?.key_drivers) ? parsedForecast.key_drivers : [];
       const risks = Array.isArray(parsedForecast?.risk_factors) ? parsedForecast.risk_factors : [];
+      const topEntities = Array.isArray(data?.top_entities) ? data.top_entities : [];
+      const distribution = Array.isArray(data?.signal_distribution) ? data.signal_distribution : [];
+      const clusters = Array.isArray(data?.topic_clusters) ? data.topic_clusters : [];
+
+      const animatedProb = useAnimatedNumber(loading ? 0 : targetProb, 850, 0);
+      const animatedMomentum = useAnimatedNumber(loading ? 0 : targetMomentum, 900, 2);
+      const animatedArticles = useAnimatedNumber(loading ? 0 : (metrics.article_count || 0), 750, 0);
+
+      const directionStyle = direction === "rising"
+        ? { color: "#059669", badge: "UPWARD VECTOR", pillBg: "linear-gradient(145deg, #ecfdf5, #a7f3d0)", pillColor: "#047857" }
+        : direction === "declining"
+        ? { color: "#e11d48", badge: "DOWNSIDE PRESSURE", pillBg: "linear-gradient(145deg, #fff1f2, #fecdd3)", pillColor: "#be123c" }
+        : { color: "#0284c7", badge: "RANGE-BOUND FLOW", pillBg: "linear-gradient(145deg, #f0f9ff, #bae6fd)", pillColor: "#0369a1" };
 
       const handleCopy = () => {
         if (!data || !parsedForecast) return;
         const summary = [
-          `AetherPulse Executive Intelligence: ${data.keywords} (${data.window_days} days)`,
-          `Directional Vector: ${direction.toUpperCase()}`,
-          `Conviction Index: ${prob}% | Reliability: ${parsedForecast.confidence} | Momentum Score: ${data.momentum_score}`,
+          `News-H Executive Signal Brief: ${data.keywords} (${data.window_days}d window)`,
+          `Vector: ${direction.toUpperCase()} | Conviction: ${targetProb}% | Reliability: ${parsedForecast.confidence}`,
+          `Momentum: ${data.momentum_score} | Velocity: ${metrics.volume_velocity ?? "N/A"}% | Sentiment Shift: ${metrics.sentiment_shift ?? "N/A"}`,
+          `Engine: ${data.data_source || "heuristic_engine"} | Articles Analyzed: ${metrics.article_count ?? 0}`,
+          `Credits: Bharath Kumar D`,
           ``,
           `Key Drivers:`,
           ...drivers.map((d) => `- ${cleanText(d)}`),
           ``,
-          `Risk Factors:`,
+          `Risk Vectors:`,
           ...risks.map((r) => `- ${cleanText(r)}`),
         ].join("\n");
-        navigator.clipboard.writeText(summary).then(() => setCopied(true));
+        navigator.clipboard.writeText(summary).then(() => {
+          setCopied(true);
+          setTimeout(() => setCopied(false), 2400);
+        });
       };
 
+      const sharedQueryProps = {
+        inputVal, setInputVal, onSearch: handleSearch, loading,
+        windowDays, setWindowDays, history, keyword, selectSector, removeFromHistory,
+      };
+
+      const hasData = !loading && !error && data && parsedForecast;
+
       return (
-        <div className="container">
-          <header className="mb-14 flex flex-col md:flex-row items-center justify-between gap-8 border-b border-white/10 pb-10">
-            <div>
-              <span className="text-xs uppercase tracking-[0.3em] font-bold text-[#FBBF24] block mb-2 font-tech">GOLD STANDARD TELEMETRY</span>
-              <h1 className="text-4xl md:text-6xl font-editorial text-white font-bold tracking-wider">AetherPulse</h1>
-              <p className="text-sm text-[#94A3B8] mt-2">Executive Signal Decoding & Structural Market Mapping</p>
-            </div>
+        <div className="app-shell space-y-8">
+          {/* Clean Top Multi-Page Nav Bar (NO search bar at top!) */}
+          <nav className="nav-bar px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <button
+              type="button"
+              onClick={() => navigate("home")}
+              className="flex items-center gap-3 bg-transparent border-none cursor-pointer p-0"
+            >
+              <span className="font-display text-2xl sm:text-[1.7rem] font-bold tracking-tight clay-brand">
+                News-H
+              </span>
+              <span className="live-pill hidden sm:inline-flex">
+                <span className="pulse-dot"></span>
+                <span className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-emerald-700 font-bold">
+                  {keyword}
+                </span>
+              </span>
+            </button>
 
-            <form onSubmit={handleSearch} className="flex gap-4 w-full md:w-auto">
-              <input type="text" value={inputVal} onChange={(e) => setInputVal(e.target.value)} placeholder="Analyze sector..." className="lux-input flex-1 md:w-80" />
-              <button type="submit" disabled={loading} className="btn-royal">{loading ? "Decoding..." : "Evaluate"}</button>
-            </form>
-          </header>
-
-          <div className="flex flex-wrap items-center gap-3 mb-12">
-            <span className="text-xs font-tech tracking-wider text-[#475569] font-bold mr-2">TRACKED SECTORS:</span>
-            {history.map((item) => (
-              <button key={item} type="button" className="chip" onClick={() => handleHistoryClick(item)}>
-                {item.toUpperCase()}
-              </button>
-            ))}
-          </div>
-
-          {!loading && !error && data && parsedForecast && (
-            <div className="space-y-12 animate-entry">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                
-                <div className="lg:col-span-4 glass-card p-10 flex flex-col justify-between">
-                  <div>
-                    <span className="text-xs uppercase tracking-[0.2em] text-[#94A3B8] font-bold block mb-2 font-tech">MARKET VECTOR</span>
-                    <span className="text-xs text-[#64748B] block mb-6">{data.window_days} Day Horizon</span>
-                    
-                    <div className={`text-5xl font-extrabold uppercase tracking-tight font-editorial ${direction === 'rising' ? 'text-emerald-400' : 'text-rose-400'}`}>
-                      {direction}
-                    </div>
-                    
-                    <div className="mt-10">
-                      <div className="flex justify-between text-xs font-semibold tracking-wider text-[#94A3B8] mb-3 font-tech">
-                        <span>CONVICTION INDEX</span>
-                        <span className="text-[#FBBF24]">{prob}%</span>
-                      </div>
-                      <div className="h-2.5 bg-slate-800 rounded-full overflow-hidden">
-                        <div className="h-full bg-gradient-to-r from-sky-400 via-indigo-500 to-[#F59E0B]" style={{ width: `${prob}%` }}></div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="mt-10 pt-6 border-t border-white/5 grid grid-cols-2 gap-4 text-xs font-tech">
-                    <div>
-                      <span className="text-[#64748B] block mb-1">RELIABILITY</span>
-                      <strong className="text-sky-300 uppercase">{cleanText(parsedForecast.confidence)}</strong>
-                    </div>
-                    <div>
-                      <span className="text-[#64748B] block mb-1">MOMENTUM</span>
-                      <strong className="text-white font-mono">{data.momentum_score}</strong>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="lg:col-span-8 glass-card p-8 flex flex-col justify-center">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs uppercase tracking-[0.2em] text-[#94A3B8] font-bold font-tech">SIGNAL COMPOSITION</span>
-                    <span className="text-xs text-[#64748B] font-mono">Live Matplotlib Telemetry</span>
-                  </div>
-                  {chartImg && (
-                    <div className="chart-box">
-                      <img src={chartImg} alt="Market Distribution" className="chart-img" />
-                    </div>
-                  )}
-                </div>
-
-              </div>
-
-              <div className="glass-card p-10">
-                <span className="text-xs uppercase tracking-[0.2em] text-[#FBBF24] font-bold block mb-8 font-tech border-b border-white/5 pb-2">STRUCTURAL DRIVERS & RISK MATRIX</span>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-                  <div>
-                    <h3 className="text-lg font-semibold text-white mb-4">Key Signals</h3>
-                    <ul className="space-y-4">
-                      {drivers.map((driver, idx) => (
-                        <li key={idx} className="flex gap-4 items-start text-sm text-[#cbd5e1]">
-                          <span className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 text-[#F59E0B] font-mono font-bold flex items-center justify-center shrink-0">
-                            {idx + 1}
-                          </span>
-                          <span className="mt-1 leading-relaxed">{cleanText(driver)}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div>
-                    <h3 className="text-lg font-semibold text-white mb-4">Risk Vectors</h3>
-                    <div className="space-y-4">
-                      {risks.map((risk, idx) => (
-                        <div key={idx} className="p-5 rounded-xl bg-slate-900/40 border border-white/5 hover:border-white/10 transition">
-                          <p className="text-xs font-mono text-[#94A3B8] mb-1">THREAT ID 0{idx + 1}</p>
-                          <p className="text-sm text-[#94A3B8] leading-relaxed">{cleanText(risk)}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between pt-6 border-t border-white/5 text-xs text-[#64748B] font-tech">
-                <span>SYNCED // {lastUpdated || "WAITING"}</span>
-                <button type="button" onClick={handleCopy} className="px-6 py-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-300 hover:bg-white/10 hover:border-white/20 transition cursor-pointer">
-                  {copied ? "COPIED TO CLIPBOARD" : "EXPORT INTEL"}
+            <div className="flex flex-wrap items-center gap-1.5">
+              {PAGES.map((page) => (
+                <button
+                  key={page.id}
+                  type="button"
+                  onClick={() => navigate(page.id)}
+                  className={`nav-pill ${activePage === page.id ? "active" : ""} ${page.id === "credits" ? "credits-pill" : ""}`}
+                >
+                  <span>{page.icon}</span>
+                  <span>{page.label}</span>
                 </button>
-              </div>
+              ))}
+            </div>
+          </nav>
 
+          {/* Error Banner */}
+          {error && activePage !== "credits" && (
+            <div className="clay-card p-6 flex flex-wrap items-center justify-between gap-4 clay-enter" style={{ background: "linear-gradient(145deg, #fff5f6, #ffe4e6)" }}>
+              <div>
+                <p className="font-mono-tech text-xs uppercase tracking-widest text-rose-600 font-bold mb-1">
+                  Telemetry Link Interrupted
+                </p>
+                <p className="text-sm text-rose-900 font-medium">{error}</p>
+              </div>
+              <button type="button" onClick={() => fetchDashboard(keyword, windowDays)} className="btn-clay-soft">
+                Retry Sync
+              </button>
             </div>
           )}
+
+          {/* Active Page View */}
+          <main key={activePage} className="space-y-8 clay-enter">
+            {/* 1. HOME LANDING PAGE */}
+            {activePage === "home" && (
+              <>
+                <ClayCard className="px-7 py-12 sm:px-12 sm:py-16 text-center">
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-5 font-mono-tech text-[11px] font-bold tracking-[0.18em] text-indigo-700"
+                    style={{ background: "linear-gradient(145deg, #eef2ff, #e0e7ff)", boxShadow: "4px 5px 12px rgba(99,102,241,0.16), inset 2px 2px 5px rgba(255,255,255,0.9)" }}>
+                    MULTI-LANDING SIGNAL INTELLIGENCE
+                  </div>
+                  <h1 className="font-display text-4xl sm:text-6xl font-bold leading-tight clay-brand max-w-3xl mx-auto">
+                    Explore Every Market Signal in Sculpted Clay
+                  </h1>
+                  <p className="text-sm sm:text-base text-slate-600 font-medium max-w-2xl mx-auto mt-4">
+                    Jump into dedicated landing pages for your <strong>All Dashboard</strong>, <strong>Market Vector</strong>, <strong>Key Signals</strong>, <strong>Pie Chart</strong>, scrollable <strong>Live Feed</strong>, and <strong>Credits</strong>.
+                  </p>
+                  <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+                    <button type="button" onClick={() => navigate("dashboard")} className="btn-clay-primary">
+                      Open All Dashboard →
+                    </button>
+                    <button type="button" onClick={() => navigate("feed")} className="btn-clay-soft">
+                      📰 Browse Live Feed
+                    </button>
+                  </div>
+                </ClayCard>
+
+                {/* Centered Search Bar (NOT at the top!) */}
+                <QueryDock
+                  title="Analyze Any Sector or Topic"
+                  subtitle="Enter a keyword below or pick a quick query — results update every page automatically"
+                  {...sharedQueryProps}
+                />
+
+                {/* Multi-page portal cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {[
+                    { id: "dashboard", icon: "📊", title: "All Dashboard", desc: "Complete command center uniting Vector, Pie Chart, Signals, and scrollable Live Feed.", bg: "linear-gradient(145deg, #e0e7ff, #c7d2fe)" },
+                    { id: "vector", icon: "🧭", title: "Market Vector", desc: "Dedicated directional forecast with Conviction Index, Momentum, Velocity & Sentiment.", bg: "linear-gradient(145deg, #d1fae5, #a7f3d0)" },
+                    { id: "signals", icon: "⚡", title: "Key Signals", desc: "Structural growth drivers, downside counter-signals, and topic cluster breakdowns.", bg: "linear-gradient(145deg, #fef3c7, #fde68a)" },
+                    { id: "chart", icon: "🥧", title: "Pie Chart", desc: "Full-size sculpted Signal Composition Matrix donut chart with bucket breakdowns.", bg: "linear-gradient(145deg, #ede9fe, #ddd6fe)" },
+                    { id: "feed", icon: "📰", title: "Live Feed", desc: "Independently scrollable news stream with sentiment filters and headline search.", bg: "linear-gradient(145deg, #e0f2fe, #bae6fd)" },
+                    { id: "credits", icon: "🏆", title: "Credits", desc: "Project attribution, tech stack showcase, and creator credits for Bharath Kumar D.", bg: "linear-gradient(145deg, #ffe4e6, #fecdd3)" },
+                  ].map((tile) => (
+                    <button key={tile.id} type="button" onClick={() => navigate(tile.id)} className="landing-tile">
+                      <div>
+                        <div className="icon-orb mb-4" style={{ background: tile.bg }}>{tile.icon}</div>
+                        <h3 className="font-display text-xl font-bold text-slate-800 mb-1.5">{tile.title}</h3>
+                        <p className="text-xs sm:text-sm text-slate-500 font-medium leading-relaxed">{tile.desc}</p>
+                      </div>
+                      <span className="mt-5 font-mono-tech text-[11px] font-bold text-indigo-600">
+                        OPEN PAGE →
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {/* 2. ALL DASHBOARD PAGE */}
+            {activePage === "dashboard" && (
+              <>
+                <div className="flex flex-wrap items-end justify-between gap-4 px-1">
+                  <div>
+                    <span className="font-mono-tech text-[11px] tracking-[0.2em] text-indigo-600 font-bold uppercase block">
+                      Page 02 &bull; Combined Overview
+                    </span>
+                    <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-800">All Dashboard</h2>
+                  </div>
+                  <button type="button" onClick={handleCopy} className={`btn-clay-soft ${copied ? "copied" : ""}`}>
+                    {copied ? "✓ Brief Copied!" : "Export Intel Brief"}
+                  </button>
+                </div>
+
+                {loading ? <LoadingSkeleton /> : hasData && (
+                  <>
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-7">
+                      <div className="lg:col-span-5">
+                        <MarketVectorCard
+                          data={data} parsedForecast={parsedForecast} direction={direction}
+                          directionStyle={directionStyle} targetProb={targetProb}
+                          animatedProb={animatedProb} animatedMomentum={animatedMomentum}
+                          animatedArticles={animatedArticles} metrics={metrics}
+                        />
+                      </div>
+                      <div className="lg:col-span-7">
+                        <PieChartCard
+                          chartImg={chartImg} metrics={metrics} distribution={distribution}
+                          topEntities={topEntities} selectSector={selectSector}
+                        />
+                      </div>
+                    </div>
+
+                    <KeySignalsCard drivers={drivers} risks={risks} metrics={metrics} clusters={clusters} />
+
+                    {/* Live Matched Feed with separate scroll bar */}
+                    <LiveFeedPanel articles={articles} heightClass="h-[380px]" showFilters={false} columnsClass="grid-cols-1 md:grid-cols-2 lg:grid-cols-3" />
+                  </>
+                )}
+
+                <QueryDock {...sharedQueryProps} />
+              </>
+            )}
+
+            {/* 3. MARKET VECTOR PAGE */}
+            {activePage === "vector" && (
+              <>
+                <div className="px-1">
+                  <span className="font-mono-tech text-[11px] tracking-[0.2em] text-emerald-600 font-bold uppercase block">
+                    Page 03 &bull; Directional Intelligence
+                  </span>
+                  <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-800">Market Vector</h2>
+                </div>
+
+                {loading ? <LoadingSkeleton /> : hasData && (
+                  <>
+                    <MarketVectorCard
+                      data={data} parsedForecast={parsedForecast} direction={direction}
+                      directionStyle={directionStyle} targetProb={targetProb}
+                      animatedProb={animatedProb} animatedMomentum={animatedMomentum}
+                      animatedArticles={animatedArticles} metrics={metrics} expanded={true}
+                    />
+                    {topEntities.length > 0 && (
+                      <ClayCard className="p-7">
+                        <span className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-violet-600 font-bold block mb-4">
+                          Primary Entities Driving Vector
+                        </span>
+                        <div className="flex flex-wrap gap-3">
+                          {topEntities.map((ent) => (
+                            <button key={ent} type="button" className="entity-pill" onClick={() => selectSector(ent)}>
+                              #{ent}
+                            </button>
+                          ))}
+                        </div>
+                      </ClayCard>
+                    )}
+                  </>
+                )}
+
+                <QueryDock {...sharedQueryProps} />
+              </>
+            )}
+
+            {/* 4. KEY SIGNALS PAGE */}
+            {activePage === "signals" && (
+              <>
+                <div className="px-1">
+                  <span className="font-mono-tech text-[11px] tracking-[0.2em] text-amber-600 font-bold uppercase block">
+                    Page 04 &bull; Structural Drivers
+                  </span>
+                  <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-800">Key Signals &amp; Risks</h2>
+                </div>
+
+                {loading ? <LoadingSkeleton /> : hasData && (
+                  <KeySignalsCard drivers={drivers} risks={risks} metrics={metrics} clusters={clusters} showClusters={true} />
+                )}
+
+                <QueryDock {...sharedQueryProps} />
+              </>
+            )}
+
+            {/* 5. PIE CHART PAGE */}
+            {activePage === "chart" && (
+              <>
+                <div className="px-1">
+                  <span className="font-mono-tech text-[11px] tracking-[0.2em] text-violet-600 font-bold uppercase block">
+                    Page 05 &bull; Visual Telemetry
+                  </span>
+                  <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-800">Signal Pie Chart</h2>
+                </div>
+
+                {loading ? <LoadingSkeleton /> : hasData && (
+                  <PieChartCard
+                    chartImg={chartImg} metrics={metrics} distribution={distribution}
+                    topEntities={topEntities} selectSector={selectSector} large={true}
+                  />
+                )}
+
+                <QueryDock {...sharedQueryProps} />
+              </>
+            )}
+
+            {/* 6. LIVE FEED PAGE */}
+            {activePage === "feed" && (
+              <>
+                <div className="px-1">
+                  <span className="font-mono-tech text-[11px] tracking-[0.2em] text-sky-600 font-bold uppercase block">
+                    Page 06 &bull; Real-Time Stream
+                  </span>
+                  <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-800">Live Matched Feed</h2>
+                </div>
+
+                {loading ? <LoadingSkeleton /> : (
+                  <LiveFeedPanel articles={articles} heightClass="h-[520px]" showFilters={true} columnsClass="grid-cols-1 md:grid-cols-2 lg:grid-cols-3" />
+                )}
+
+                <QueryDock {...sharedQueryProps} />
+              </>
+            )}
+
+            {/* 7. CREDITS PAGE (Last Separate Page) */}
+            {activePage === "credits" && (
+              <div className="space-y-8">
+                <ClayCard className="px-8 py-14 sm:px-14 text-center">
+                  <div className="creator-medallion mx-auto mb-6">BK</div>
+                  <span className="font-mono-tech text-xs uppercase tracking-[0.24em] text-rose-500 font-bold block mb-2">
+                    Project Credits &amp; Attribution
+                  </span>
+                  <h2 className="font-display text-4xl sm:text-6xl font-bold clay-brand leading-tight">
+                    Bharath Kumar D
+                  </h2>
+                  <p className="text-base sm:text-lg text-slate-600 font-semibold mt-3">
+                    Creator &amp; Lead Developer — News-H Executive Signal Intelligence
+                  </p>
+                  <p className="text-sm text-slate-500 font-medium max-w-xl mx-auto mt-4 leading-relaxed">
+                    Designed, architected, and built with a multi-landing Claymorphism interface, live RSS news intelligence pipeline, dynamic Matplotlib chart rendering, and dual-engine trend forecasting.
+                  </p>
+
+                  <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                    {["Product Vision", "Frontend Design", "Backend API", "Claymorphism UI"].map((role) => (
+                      <span key={role} className="entity-pill" style={{ cursor: "default" }}>
+                        {role}
+                      </span>
+                    ))}
+                  </div>
+                </ClayCard>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
+                  <ClayCard className="p-8">
+                    <span className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-indigo-600 font-bold block mb-4">
+                      Technology Stack
+                    </span>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="kpi-clay kpi-indigo">
+                        <span className="font-mono-tech text-[10px] text-indigo-500 font-bold block">BACKEND</span>
+                        <strong className="font-display text-lg text-indigo-950">Flask + CORS</strong>
+                      </div>
+                      <div className="kpi-clay kpi-sky">
+                        <span className="font-mono-tech text-[10px] text-sky-600 font-bold block">VISUALS</span>
+                        <strong className="font-display text-lg text-sky-950">Matplotlib</strong>
+                      </div>
+                      <div className="kpi-clay kpi-mint">
+                        <span className="font-mono-tech text-[10px] text-emerald-600 font-bold block">DATA FEED</span>
+                        <strong className="font-display text-lg text-emerald-950">feedparser</strong>
+                      </div>
+                      <div className="kpi-clay kpi-violet">
+                        <span className="font-mono-tech text-[10px] text-violet-600 font-bold block">FRONTEND</span>
+                        <strong className="font-display text-lg text-violet-950">React 18</strong>
+                      </div>
+                    </div>
+                  </ClayCard>
+
+                  <ClayCard className="p-8 flex flex-col justify-between">
+                    <div>
+                      <span className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-emerald-600 font-bold block mb-4">
+                        Special Attribution
+                      </span>
+                      <ul className="space-y-3 text-sm text-slate-600 font-medium">
+                        <li className="signal-row">
+                          <strong className="text-slate-800">Creator &amp; Credits:</strong> Bharath Kumar D
+                        </li>
+                        <li className="signal-row">
+                          <strong className="text-slate-800">Live Headlines:</strong> Google News RSS &amp; respective publishers
+                        </li>
+                        <li className="signal-row">
+                          <strong className="text-slate-800">Typography:</strong> Fredoka, Plus Jakarta Sans &amp; JetBrains Mono
+                        </li>
+                      </ul>
+                    </div>
+                  </ClayCard>
+                </div>
+              </div>
+            )}
+          </main>
+
+          {/* Page Stepper & Footer Telemetry */}
+          <PageStepper activePage={activePage} navigate={navigate} />
+
+          <footer className="clay-card px-7 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="font-mono-tech text-[11px] text-slate-600 font-semibold flex flex-wrap items-center gap-3">
+              <span className="inline-flex items-center gap-2 text-emerald-600 font-bold">
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                SYNCED {lastUpdated || "LIVE"}
+              </span>
+              <span className="text-slate-300">|</span>
+              <span>ENGINE: <strong className="text-indigo-700">{data?.data_source === "groq_ai" ? "GROQ LLM" : "HEURISTIC"}</strong></span>
+              {meta?.cache_ttl_seconds && (
+                <>
+                  <span className="text-slate-300">|</span>
+                  <span>CACHE TTL: {meta.cache_ttl_seconds}s</span>
+                </>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate("credits")}
+              className="font-mono-tech text-[11px] text-indigo-600 font-bold bg-transparent border-none cursor-pointer hover:underline"
+            >
+              Credits: Bharath Kumar D →
+            </button>
+          </footer>
         </div>
       );
     }
