@@ -687,7 +687,8 @@
   <script type="text/babel">
     const { useState, useEffect, useRef, useMemo } = React;
 
-    const API_BASE = (window.location.port === "5000" && window.location.protocol.startsWith("http"))
+    const API_BASE = window.location.protocol.startsWith("http") &&
+      (window.location.port === "5000" || !["127.0.0.1", "localhost"].includes(window.location.hostname))
       ? ""
       : "http://127.0.0.1:5000";
 

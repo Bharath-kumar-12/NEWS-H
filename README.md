@@ -154,12 +154,26 @@ Direct page links:
 
 ---
 
+## One-Click Cloud Deployment
+
+Deploy **News-H** live (free tier) using the included `render.yaml` and `Procfile`:
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Bharath-kumar-12/NEWS-H)
+
+- **Root UI URL:** `/` (also available at `/ui`)
+- **Health Check:** `/api/health`
+- **API Overview:** `/api`
+- **Optional Env Var:** `GROQ_API_KEY` (to enable Groq LLM forecasting)
+
+---
+
 ## API Endpoints
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
-| `GET` | `/` | API overview, version, and endpoint list |
-| `GET` | `/ui` | Serves the 7-page `news.html` Claymorphism dashboard |
+| `GET` | `/` | Serves the 7-page `news.html` Claymorphism dashboard |
+| `GET` | `/api` | API overview, version, and endpoint list |
+| `GET` | `/ui` | Alias serving the `news.html` dashboard |
 | `GET` | `/api/health` | Health check with cache entry counts and Groq status |
 | `GET` | `/api/dashboard?keywords=technology&window_days=7&limit=12` | Combined trends, dynamic chart PNG, enriched articles, and metadata |
 | `GET` | `/api/trends?keywords=technology&window_days=7` | Predictive trend pipeline JSON |

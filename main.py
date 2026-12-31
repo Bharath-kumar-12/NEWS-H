@@ -328,16 +328,21 @@ def serve_ui():
     return send_from_directory(BASE_DIR, "news.html")
 
 
-@app.route("/")
+@app.route("/", methods=["GET"])
 def home():
+    return send_from_directory(BASE_DIR, "news.html")
+
+
+@app.route("/api", methods=["GET"])
+def api_info():
     return jsonify({
         "status": "ok",
         "service": "News-H Executive Intelligence API",
         "version": "2.0",
         "groq_enabled": is_groq_enabled(),
-        "ui": "/ui",
+        "ui": "/",
         "endpoints": {
-            "dashboard": "/api/dashboard?keywords=technology&window_days=7&limit=6",
+            "dashboard": "/api/dashboard?keywords=technology&window_days=7&limit=12",
             "trends": "/api/trends?keywords=technology&window_days=7",
             "chart": "/api/chart?keywords=technology&window_days=7",
             "news": "/news?topic=technology&limit=12",
@@ -347,4 +352,6 @@ def home():
 
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5000)
+    port = int(os.environ.get("PORT", 5000))
+    debug_mode = os.environ.get("FLASK_DEBUG", "false").lower() == "true"
+    app.run(host="0.0.0.0", debug=debug_mode, port=port)
